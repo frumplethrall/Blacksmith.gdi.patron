@@ -15,6 +15,7 @@
 #include "bs_forge_display_contract.h"
 #include "bs_forge_frame_contract.h"
 #include "bs_forge_resource_contract.h"
+#include "bs_forge_temper_contract.h"
 
 #include "bs_bellows_lock.h"
 #include <stdlib.h>
@@ -38,6 +39,7 @@ typedef struct p_gdi_ctx {
     const bs_forge_display_service_v1_t  *disp_svc;
     const bs_forge_frame_service_v1_t    *frame_svc;
     const bs_forge_resource_service_v1_t *res_svc;
+    const bs_forge_temper_service_v1_t   *temper_svc;
     bs_lock_t                             lock;
     p_gdi_present_cb_t                   present_cb;
     void                                 *present_ctx;
@@ -52,7 +54,17 @@ static int gdi_alloc_tex_locked(p_gdi_ctx_t *s, p_gdi_surface_t *sf, uint32_t w,
     }
     uint64_t pitch64 = (uint64_t)w * 4ull;
     uint64_t total64 = pitch64 * (uint64_t)h;
-    if (w == 0u || h == 0u || w > GDI_MAX_DIM || h > GDI_MAX_DIM || total64 > (256ull * 1024ull * 1024ull)) {
+    int dims_ok = (w > 0u && h > 0u && w <= GDI_MAX_DIM && h <= GDI_MAX_DIM);
+    if (s->temper_svc && s->temper_svc->vt && s->temper_svc->vt->validate_tex_dims) {
+        dims_ok = s->temper_svc->vt->validate_tex_dims(s->temper_svc->temper,
+                                                       BS_TEMPER_TEX_DIM_2D, w, h, 1u);
+    }
+    uint64_t max_bytes = 256ull * 1024ull * 1024ull;
+    if (s->temper_svc && s->temper_svc->vt && s->temper_svc->vt->clamp_buffer_bytes) {
+        uint64_t clamped = s->temper_svc->vt->clamp_buffer_bytes(s->temper_svc->temper, max_bytes);
+        if (clamped > 0ull && clamped < max_bytes) max_bytes = clamped;
+    }
+    if (!dims_ok || total64 == 0ull || total64 > max_bytes) {
         return P_GDI_ERR_INVALID;
     }
     uint8_t *shadow = (uint8_t *)bs_mem_host_calloc(s->host_mem, 1u, total64);
@@ -389,9 +401,10 @@ static int gdi_init(const bs_forge_services_v1_t *svc, void **out_ctx) {
     if (!s) return BS_FORGE_ERR_NOMEM;
     s->host_mem  = host_mem;
     s->disp_svc  = bs_forge_lookup_display_v1(svc);
-    s->frame_svc = bs_forge_lookup_frame_v1(svc);
-    s->res_svc   = bs_forge_lookup_resource_v1(svc);
-    s->lock      = (bs_lock_t)BS_LOCK_INIT;
+    s->frame_svc  = bs_forge_lookup_frame_v1(svc);
+    s->res_svc    = bs_forge_lookup_resource_v1(svc);
+    s->temper_svc = bs_forge_lookup_temper_v1(svc);
+    s->lock       = (bs_lock_t)BS_LOCK_INIT;
 
     s->pub_svc.size             = (uint32_t)sizeof(s->pub_svc);
     s->pub_svc.abi_version      = BS_FORGE_ABI_VERSION;

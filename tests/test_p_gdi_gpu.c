@@ -12,6 +12,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "bs_bellows_mem_ops.h"
+#include "bs_bellows_os.h"
 #include <string.h>
 
 typedef struct test_present_log {
@@ -272,6 +273,46 @@ int main(void) {
 
     bs_forge_destroy(forge);
     bs_core_destroy(core);
+
+    /* T11: Temper 2D texture-dimension clamp enforcement via forge.temper.v1 */
+    {
+        const char *tf = "/tmp/bs_test_gdi_temper_clamp.temper";
+        const char *body = "base=apple_m1\nmax_tex_dim_2d=128\n";
+        assert(bs_os_write_file_atomic(tf, body, strlen(body)) == 0);
+
+        bs_core_create_info_t cci2;
+        bs_mem_zero(NULL, &cci2, sizeof(cci2));
+        bs_core_t *core2 = bs_core_create(&cci2);
+        assert(core2 != NULL);
+
+        bs_forge_create_info_t fci2;
+        bs_mem_zero(NULL, &fci2, sizeof(fci2));
+        fci2.core            = core2;
+        fci2.temper_override = tf;
+        bs_forge_t *forge2 = bs_forge_create(&fci2);
+        assert(forge2 != NULL);
+        assert(bs_forge_register_contract(forge2, p_gdi_get_contract_v1()) == BS_FORGE_OK);
+
+        p_gdi_service_v1_t *gdi2 = (p_gdi_service_v1_t *)bs_forge_lookup_service(forge2, P_GDI_SERVICE_NAME);
+        assert(gdi2 != NULL);
+
+        uint32_t sid_bad = 0u, sid_ok = 0u;
+        int rc_bad = gdi2->surface_create(gdi2->ctx, 0x2001u, 256u, 64u, &sid_bad);
+        int rc_ok  = gdi2->surface_create(gdi2->ctx, 0x2002u, 128u, 64u, &sid_ok);
+        if (rc_bad != P_GDI_ERR_INVALID || rc_ok != P_GDI_OK || sid_ok == 0u) {
+            fprintf(stderr, "[FAIL] T11_GDI_TEMPER_DIM_CLAMP: rc_bad=%d rc_ok=%d sid_ok=%u\n",
+                    rc_bad, rc_ok, sid_ok);
+            fails++;
+        } else {
+            printf("[PASS] T11_GDI_TEMPER_DIM_CLAMP: 256x64 rejected (%d), 128x64 accepted (%d) under max_tex_dim_2d=128\n",
+                   rc_bad, rc_ok);
+        }
+        if (sid_ok != 0u) (void)gdi2->surface_destroy(gdi2->ctx, sid_ok);
+        bs_forge_destroy(forge2);
+        bs_core_destroy(core2);
+        (void)bs_os_unlink(tf);
+    }
+
     printf("BS_SUBSYS_GDI_GPU_SUMMARY: fails=%d\n", fails);
     return (fails == 0) ? 0 : 1;
 }
