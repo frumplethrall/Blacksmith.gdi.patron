@@ -1,0 +1,26 @@
+{
+  "schema": "blacksmith.source.v1",
+  "kind": "patron",
+  "id": "gdi",
+  "name": "Blacksmith Win32 GDI Patron",
+  "description": "Accelerates Win32 GDI windows, launchers, and 2D surfaces through Metal 4 textures so game launchers render cleanly.",
+  "owner": "frumplethrall",
+  "repo": "frumplethrall/Blacksmith.gdi.patron",
+  "homepage": "https://github.com/frumplethrall/Blacksmith.gdi.patron",
+  "version": "0.1.0.1",
+  "abi_gen": 4,
+  "min_sdk_version": "0.4.0.0",
+  "provides": [
+    "driver.gdi"
+  ],
+  "requires": [],
+  "assets": [
+    {
+      "role": "patron",
+      "filename": "gdi.patron.zip",
+      "url": "https://github.com/frumplethrall/Blacksmith.gdi.patron/releases/latest/download/gdi.patron.zip",
+      "sha256": "",
+      "bytes": 0
+    }
+  ]
+}
