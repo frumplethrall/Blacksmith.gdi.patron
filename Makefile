@@ -11,7 +11,7 @@ include $(subst $(_BS_SP),\$(_BS_SP),$(BLACKSMITH_SDK))/share/blacksmith-sdk.mk
 
 PATRON_NAME     := gdi
 PATRON_TITLE    := Blacksmith Win32 GDI Patron
-PATRON_VERSION  := 0.1.0.1
+PATRON_VERSION  := 0.1.1.0
 PATRON_PROVIDES := driver.gdi
 PATRON_REQUIRES := 
 

@@ -2,7 +2,7 @@
 
 The **Win32 GDI Patron (`gdi.patron`)** accelerates Windows 2D GDI windows, game launchers, config dialogs, and classic 2D surfaces through Metal 4 textures and native macOS desktop bitmap windows — so Steam launchers, patchers, and setup dialogs open and render cleanly on macOS.
 
-- **Patron Version:** `0.1.0.1` (Minimum Blacksmith SDK: `0.4.0.0`, `sdk_abi = 1`)
+- **Patron Version:** `0.1.1.0` (Minimum Blacksmith SDK: `0.4.1.0`, `sdk_abi = 1`)
 - **Provides:** `driver.gdi`
 - **Requires:** None (Blacksmith Forge Runtime only)
 - **Category:** Windowing & Input *(Recommended)*
