@@ -5,6 +5,7 @@
  */
 #include "bs_core.h"
 #include "bs_forge.h"
+#include "bs_shopkeep_host.h"
 #include "p_gdi_contract.h"
 #include "bs_forge_resource_contract.h"
 
@@ -311,6 +312,25 @@ int main(void) {
         bs_forge_destroy(forge2);
         bs_core_destroy(core2);
         (void)bs_os_unlink(tf);
+    }
+
+    {
+        bs_selftest_showcase_cfg_t scfg;
+        bs_selftest_showcase_report_t srep;
+        (void)bs_mem_zero(NULL, &scfg, sizeof(scfg));
+        scfg.size = (uint32_t)sizeof(scfg); scfg.width = 128u; scfg.height = 128u;
+        scfg.frames_per_stage = 2u; scfg.patrons_dir = "build";
+        int src = bs_host_run_gfx_showcase(&scfg, &srep);
+        if (src != BS_FORGE_OK || !srep.passed || srep.stage_count != 1u ||
+            strcmp(srep.stages[0].cap_name, "selftest.gfx.gdi") != 0 ||
+            srep.stages[0].non_black_texels == 0u || srep.stages[0].nan_texels != 0u) {
+            fprintf(stderr, "[FAIL] T12_GDI_SELFTEST_SHOWCASE: rc=%d pass=%u cap='%s' lit=%u (%s)\n",
+                    src, srep.passed, srep.stages[0].cap_name, srep.stages[0].non_black_texels, srep.stages[0].detail);
+            fails++;
+        } else {
+            printf("[PASS] T12_GDI_SELFTEST_SHOWCASE: dynamic gdi.patron RGB triangle verified (lit=%u/%u)\n",
+                   srep.stages[0].non_black_texels, srep.stages[0].sampled_texels);
+        }
     }
 
     printf("BS_SUBSYS_GDI_GPU_SUMMARY: fails=%d\n", fails);

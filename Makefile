@@ -20,7 +20,7 @@ OBJ        := $(BUILD)/obj
 BUNDLE     := $(BUILD)/$(PATRON_NAME).patron
 BUNDLE_BIN := $(BUNDLE)/Contents/MacOS/$(PATRON_NAME)
 
-C_SRCS     := src/p_gdi_core.c
+C_SRCS     := src/p_gdi_core.c src/p_gdi_selftest.c
 OBJS       := $(patsubst src/%.c,$(OBJ)/%.o,$(C_SRCS))
 ENTRY_OBJ  := $(OBJ)/p_entry_$(PATRON_NAME).o
 LOCAL_INC  := -Iinclude -Isrc

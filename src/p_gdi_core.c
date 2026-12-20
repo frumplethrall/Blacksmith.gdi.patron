@@ -10,6 +10,7 @@
  * ZERO mutable globals; ZERO Metal, Objective-C, AppKit, Win32, Vulkan, or Wine headers.
  */
 #include "p_gdi_contract.h"
+#include "p_gdi_selftest.h"
 #include "bs_forge_runtime_contract.h"
 #include "bs_bellows_mem_ops.h"
 #include "bs_forge_display_contract.h"
@@ -46,6 +47,7 @@ typedef struct p_gdi_ctx {
     uint64_t                              present_seq;
     p_gdi_surface_t                      surfaces[P_GDI_MAX_SURFACES];
     p_gdi_service_v1_t                   pub_svc;
+    p_gdi_selftest_t                     selftest;
 } p_gdi_ctx_t;
 
 static int gdi_alloc_tex_locked(p_gdi_ctx_t *s, p_gdi_surface_t *sf, uint32_t w, uint32_t h) {
@@ -424,6 +426,7 @@ static int gdi_init(const bs_forge_services_v1_t *svc, void **out_ctx) {
             BS_CAP_PRIO_BUILTIN, BS_FORGE_ABI_VERSION, 0u, &s->pub_svc
         };
         (void)svc->register_capability(svc->host_ctx, svc->self_service_id, &cap);
+        p_gdi_selftest_register(&s->selftest, svc, &s->pub_svc, s->host_mem);
     }
 
     *out_ctx = s;
@@ -433,6 +436,7 @@ static int gdi_init(const bs_forge_services_v1_t *svc, void **out_ctx) {
 static void gdi_shutdown(void *ctx) {
     p_gdi_ctx_t *s = (p_gdi_ctx_t *)ctx;
     if (!s) return;
+    p_gdi_selftest_cleanup(&s->selftest);
     bs_lock_lock(&s->lock);
     for (uint32_t i = 0u; i < P_GDI_MAX_SURFACES; i++) {
         p_gdi_surface_t *sf = &s->surfaces[i];
