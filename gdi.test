@@ -1,0 +1,9 @@
+# Blacksmith Patron Self-Test Profile — Win32 GDI Patron
+schema = 1
+name = Win32 GDI Patron
+kind = graphics
+capability = selftest.gfx.gdi
+requires =
+stage_ms = 2600
+show_huds = 1
+description = Draws a rotating RGB triangle through GDI surface_flush into a Metal 4 texture.

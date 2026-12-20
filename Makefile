@@ -45,7 +45,7 @@ $(BUNDLE_BIN): $(OBJS) $(ENTRY_OBJ) $(BS_SDK_HOST_LIB_MK) | $(BUILD)
 	"$(BS_SDK_PACK)" --name "$(PATRON_NAME)" --bin "$(OBJ)/$(PATRON_NAME).bin" --out "$(BUNDLE)" \
 		--title "$(PATRON_TITLE)" --version "$(PATRON_VERSION)" \
 		--min-sdk "$(BS_SDK_VERSION)" \
-		--provides "$(PATRON_PROVIDES)" --requires "$(PATRON_REQUIRES)"
+		--provides "$(PATRON_PROVIDES)" --requires "$(PATRON_REQUIRES)" --test gdi.test
 	@rm -f "$(OBJ)/$(PATRON_NAME).bin"
 
 audit: all
