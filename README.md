@@ -1,32 +1,35 @@
 # Blacksmith Win32 GDI Patron (`frumplethrall/Blacksmith.gdi.patron`)
 
-The **Win32 GDI Patron (`gdi.patron`)** accelerates Windows 2D GDI windows, game launchers, config dialogs, and classic 2D surfaces through Metal 4 textures and native macOS desktop bitmap windows — so Steam launchers, patchers, and setup dialogs open and render cleanly on macOS.
+[![Latest Release](https://img.shields.io/github/v/release/frumplethrall/Blacksmith.gdi.patron?display_name=tag&label=Release)](https://github.com/frumplethrall/Blacksmith.gdi.patron/releases/latest)
 
-- **Patron Version:** `0.1.1.0` (Minimum Blacksmith SDK: `0.4.2.0`, `sdk_abi = 1`)
-- **Provides:** `driver.gdi`
-- **Requires:** None (Blacksmith Forge Runtime only)
-- **Category:** Windowing & Input *(Recommended)*
+**Blacksmith Win32 GDI Patron (`gdi.patron`)** accelerates Windows 2D GDI windows, game launchers, patchers, and configuration dialogs through [Blacksmith Forge](https://github.com/frumplethrall/Blacksmith.forge)'s Metal 4 resource pipeline and native macOS desktop windows.
+
+Built strictly against the [Blacksmith SDK](https://github.com/frumplethrall/Blacksmith.sdk) with zero direct Metal or AppKit calls, `gdi.patron` allows 2D Win32 launchers to open as standard macOS desktop windows without spawning an empty 3D canvas and hands off cleanly once a title creates a Vulkan or Direct3D swapchain.
+
+- **Capabilities Provided:** `driver.gdi`
+- **Dependencies:** Standalone (requires no other Patron)
+- **License:** [MIT License](LICENSE)
 
 ---
 
-## How `gdi.patron` Works
+## How It Works
 
 ```mermaid
 flowchart LR
-    WIN["Win32 Launcher / 2D Window\n(GDI BitBlt / StretchBlt / Present)"]
-    ING["Shopkeep Ingress\n(wineblacksmith.so -> GDI Opcodes)"]
-    GDI["gdi.patron (MH_BUNDLE)\ndriver.gdi · Surface Tracking & Rect Flushes"]
-    FG["Blacksmith Forge Doorways\nforge.resource.v1 (Metal 4 Textures) · host.window.v1"]
-    MAC["macOS Desktop Window or Game Frame\n(Zero-Stall BGRA8 Present)"]
+    Win["Win32 Launcher / 2D Window\n(GDI BitBlt · StretchBlt · Present)"]
+    Ing["Shopkeep Ingress\n(Guest GDI Channel)"]
+    GDI["gdi.patron (MH_BUNDLE)\nSurface Tracking & Dirty-Rect Flushes"]
+    Forge["Blacksmith Forge\nResource & Window Doorways"]
+    Mac["macOS Desktop Window or Game Frame\n(Metal 4 Backed Present)"]
 
-    WIN --> ING
-    ING --> GDI
-    GDI --> FG
-    FG --> MAC
+    Win --> Ing
+    Ing --> GDI
+    GDI --> Forge
+    Forge --> Mac
 ```
 
-- **Seamless Launcher-to-Game Upgrade:** Works smoothly in `BS_INGRESS_WINDOW_GDI_ONLY` mode (opening normal macOS desktop windows for game launchers without an empty black game canvas) and hands off cleanly when the game creates a 3D Vulkan/Direct3D swapchain.
-- **Option A Metal 4 Resources:** Allocates surface backing strictly via `"forge.resource.v1"` opaque `bs_tex_id` handles with zero direct Metal calls.
+- **Launcher-to-Game Handoff:** Operates standalone for 2D GDI-only processes such as storefront launchers and setup utilities, then yields cleanly to the 3D presentation path when a graphics swapchain initializes.
+- **Sealed Resource Ownership:** Allocates and updates all surface backing strictly through Forge's sealed C23 resource and window doorways with zero direct Apple framework linkage.
 
 ---
 
